@@ -1,32 +1,14 @@
 # SafeVault
 
-SafeVault is a security-focused ASP.NET Core Minimal API that demonstrates best practices for authentication, authorization, and input validation. It serves as a reference implementation for building secure web APIs with .NET 10.
+SafeVault is a reference implementation for building secure web APIs with .NET 10, using ASP.NET Core Minimal APIs. The domain is intentionally minimal so that the security mechanisms - authentication, authorization, and input validation - remain the focus rather than business logic.
 
-## Table of Contents
-
-- [Overview](#overview)
-- [Technology Stack](#technology-stack)
-- [Prerequisites](#prerequisites)
-- [Configuration](#configuration)
-- [Getting Started](#getting-started)
-- [Architecture](#architecture)
-- [Security Features](#security-features)
-- [API Endpoints](#api-endpoints)
-- [Running the Tests](#running-the-tests)
-
----
-
-## Overview
-
-SafeVault exposes a minimal set of HTTP endpoints organized around three concerns:
+The API is organized around three areas:
 
 | Area | Responsibility |
 |---|---|
 | Authentication | Register, login, and logout via JWT Bearer tokens |
 | Authorization | Role-based access control (`Admin` / `User`) |
 | User data | Submit and retrieve user records with full input validation |
-
-The project intentionally keeps the domain simple so that the security mechanisms are the focus, not the business logic.
 
 ---
 
@@ -52,7 +34,6 @@ The project intentionally keeps the domain simple so that the security mechanism
 ## Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-- [Visual Studio Code](https://code.visualstudio.com/) with the [C# Dev Kit](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csdevkit) extension
 
 ---
 
@@ -76,7 +57,7 @@ The project intentionally keeps the domain simple so that the security mechanism
 
 ### Secrets (required, not stored in source)
 
-The following values must be supplied via [.NET User Secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets) or environment variables. They are validated at startup and the application will not start without them.
+The following values must be supplied via [.NET User Secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets). They are validated at startup and the application will not start without them.
 
 | Key | Description |
 |---|---|
@@ -342,5 +323,11 @@ The test suite uses `WebApplicationFactory<Program>` with an **in-memory EF Core
 |---|---|---|
 | `TestAuthentication` | Unit + Integration | Argon2id hashing correctness, register/login/logout flows, token revocation |
 | `TestAuthorization` | Integration | Role-based access: anonymous → 401, `User` role → 403 on admin routes, `Admin` role → 200 |
-| `TestInputValidation` | Unit | `SanitizationHelpers` against SQL injection and XSS payloads |
-| `TestSecurityAttacks` | Integration | SQL injection and XSS attack vectors in form fields and route parameters → 400 |
+| `TestInputValidation` | Unit | `SanitizationHelpers.SanitizeText` invoked directly with SQL injection and XSS payloads |
+| `TestSecurityAttacks` | Integration | SQL injection and XSS payloads sent via HTTP to form fields and route parameters → 400 |
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
