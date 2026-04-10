@@ -1,0 +1,115 @@
+@baseUrl = http://localhost:5276
+@contentType = application/json
+
+###############################################################################
+# AUTH ENDPOINTS
+###############################################################################
+
+### Register a new user (User role)
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "johndoe",
+  "email": "johndoe@example.com",
+  "password": "P@ssw0rd!",
+  "role": "User"
+}
+
+### Register a new admin user
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "adminuser",
+  "email": "adminuser@example.com",
+  "password": "Adm1n@Pass!",
+  "role": "Admin"
+}
+
+### Login and obtain JWT token
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "johndoe",
+  "password": "P@ssw0rd!"
+}
+
+### Capture token from login response
+@token = {{login.response.body.token}}
+
+### Logout (revokes the current JWT token)
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{token}}
+
+###############################################################################
+# USER ENDPOINTS
+###############################################################################
+
+### Submit user data (form-encoded)
+POST {{baseUrl}}/submit
+Content-Type: application/x-www-form-urlencoded
+
+username=johndoe&email=johndoe@example.com
+
+### Get user by username
+GET {{baseUrl}}/users/johndoe
+
+### Get user by username — not found
+GET {{baseUrl}}/users/nonexistentuser
+
+###############################################################################
+# ADMIN ENDPOINTS
+###############################################################################
+
+### Login as admin (to get admin token)
+# @name adminLogin
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "adminuser",
+  "password": "Adm1n@Pass!"
+}
+
+@adminToken = {{adminLogin.response.body.token}}
+
+### Access admin dashboard (requires Admin role)
+GET {{baseUrl}}/admin/dashboard
+Authorization: Bearer {{adminToken}}
+
+### Access own profile (any authenticated user)
+GET {{baseUrl}}/admin/profile
+Authorization: Bearer {{token}}
+
+###############################################################################
+# ERROR / EDGE CASE SCENARIOS
+###############################################################################
+
+### Register with weak password (should return 400)
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "weakuser",
+  "email": "weak@example.com",
+  "password": "password"
+}
+
+### Login with wrong password (increments lockout counter)
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "johndoe",
+  "password": "WrongPassword!"
+}
+
+### Access admin dashboard with user token (should return 403)
+GET {{baseUrl}}/admin/dashboard
+Authorization: Bearer {{token}}
+
+### Access profile without token (should return 401)
+GET {{baseUrl}}/admin/profile
